@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Methodology | Data Parallax</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    background:#f3f5f8;
+    color:#14283a;
+    font:16px/1.75 system-ui,Arial,sans-serif
+}
+header{
+    background:#102638;
+    color:white;
+    padding:65px 6%
+}
+header h1{
+    font-size:clamp(36px,6vw,65px);
+    line-height:1.15;
+    margin:28px 0 15px
+}
+header p{max-width:850px;color:#d4e0ea}
+header a{color:white;text-decoration:none}
+main{max-width:1150px;margin:auto;padding:35px 20px}
+section{
+    background:white;
+    border:1px solid #dce2e9;
+    border-radius:12px;
+    padding:28px;
+    margin-bottom:22px
+}
+h2{font-size:27px;margin-top:0}
+h3{margin-top:25px}
+.cf{color:#bd831f}
+.rl{color:#16877f}
+a{color:#16877f}
+.formula{
+    background:#f0f4f7;
+    border-left:4px solid #16877f;
+    padding:18px;
+    font-family:Georgia,serif;
+    font-size:21px;
+    overflow-wrap:anywhere
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin:16px 0
+}
+th,td{
+    padding:12px;
+    border-bottom:1px solid #e1e6eb;
+    text-align:left
+}
+th{background:#f0f4f7}
+nav{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px 24px;
+    margin-bottom:25px
+}
+nav a{text-decoration:none}
+.muted{color:#5d7080}
+footer{
+    text-align:center;
+    padding:25px;
+    color:#5d7080
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<a href="index.html">DATA PARALLAX</a>
+<h1>Research Methodology</h1>
+<p>
+Statistical monitoring, temporal analysis and anomaly
+detection in the digital environment.
+</p>
+</header>
+
+<main>
+
+<nav>
+<a href="#objectives">Research objectives</a>
+<a href="#cloudflare">Cloudflare Radar</a>
+<a href="#ransomlook">RansomLook</a>
+<a href="#limitations">Limitations</a>
+<a href="#reproducibility">Reproducibility</a>
+</nav>
+
+<section id="objectives">
+<h2>1. Research objectives</h2>
+
+<p>
+Data Parallax is an independent digital observatory
+dedicated to quantitative research on the information
+environment and cyberspace.
+</p>
+
+<p>
+The Cyber Observatory investigates temporal changes,
+statistical deviations and emerging patterns through
+automated data collection, descriptive statistics,
+time-series analysis and machine learning.
+</p>
+
+<p>
+The analytical objective is to identify observations
+that depart from historical patterns, rather than to
+establish the identity, motivation or responsibility
+of threat actors.
+</p>
+
+<h3>Data sources</h3>
+
+<table>
+<tr><th>Source</th><th>Analytical dimension</th></tr>
+<tr>
+<td>Cloudflare Radar</td>
+<td>Geographical patterns in observed network attack traffic</td>
+</tr>
+<tr>
+<td>RansomLook</td>
+<td>Ransomware-related publications and group activity</td>
+</tr>
+</table>
+
+<p>
+The two sources represent different phenomena and are
+analysed independently.
+</p>
+</section>
+
+<section id="cloudflare">
+
+<h2 class="cf">2. Cloudflare Radar</h2>
+
+<h3>2.1 Data collection and analytical units</h3>
+
+<p>
+The analysis examines directional geographical pairs
+within Layer 3 and Layer 7 attack-traffic observations.
+Each combination of layer, origin and target defines
+a separate analytical unit.
+</p>
+
+<p>
+Observations are collected through the Radar API using
+percentage normalization and a configured result limit
+of 100 for the relevant top-attacks requests.
+The resulting values represent percentages reported
+by the source, not absolute numbers of attacks.
+</p>
+
+<h3>2.2 Temporal structure and preprocessing</h3>
+
+<p>
+The current observation refers to a 24-hour window.
+The historical baseline consists of the previous
+30 non-overlapping 24-hour windows, expressed in UTC.
+</p>
+
+<p>
+If the requested current window is unavailable, the
+system attempts to retrieve a suitable earlier complete
+window, up to two days before the requested endpoint.
+The effective analytical window is recorded.
+</p>
+
+<p>
+Historical backfilling is enabled. Duplicate observations
+are removed using layer, origin, target and window-end
+identifiers. Reacquired windows replace previous
+observations for the corresponding layer and window.
+Missing geographical pairs are not automatically
+interpreted as zero-valued observations.
+</p>
+
+<h3>2.3 Statistical anomaly detection</h3>
+
+<p>
+For each geographical pair and network layer, the
+arithmetic mean and sample standard deviation are
+calculated from available historical observations.
+</p>
+
+<div class="formula">
+Z = (x − μ) / s
+</div>
+
+<ul>
+<li>x: current observed percentage</li>
+<li>μ: historical arithmetic mean</li>
+<li>s: historical sample standard deviation</li>
+</ul>
+
+<div class="formula">
+Δpp = x − μ
+</div>
+
+<p>
+The percentage-point difference measures the absolute
+change relative to the historical average.
+</p>
+
+<table>
+<tr><th>Parameter</th><th>Value</th></tr>
+<tr><td>Historical baseline</td><td>30 days</td></tr>
+<tr><td>Observation window</td><td>24 hours</td></tr>
+<tr><td>Minimum historical observations</td><td>7</td></tr>
+<tr><td>Minimum standard deviation</td><td>Greater than 10⁻¹²</td></tr>
+<tr><td>Z-score alert threshold</td><td>Z &gt; 3</td></tr>
+<tr><td>Minimum percentage-point increase</td><td>0</td></tr>
+<tr><td>Maximum fallback duration</td><td>2 days</td></tr>
+</table>
+
+<p>
+Observations with insufficient historical evidence or
+near-zero historical variance are not assigned a valid
+Z-score. These cases are explicitly distinguished from
+evaluated observations.
+</p>
+
+<h3>2.4 Machine learning: Isolation Forest</h3>
+
+<p>
+Isolation Forest provides an additional unsupervised
+anomaly-detection procedure. A separate univariate model
+is trained for each geographical pair and network layer.
+Its only input feature is the historical percentage value.
+</p>
+
+<p>
+The current observation is evaluated after fitting the
+model to historical observations. It is not included
+in the training dataset.
+</p>
+
+<table>
+<tr><th>Model parameter</th><th>Value</th></tr>
+<tr><td>Algorithm</td><td>Isolation Forest</td></tr>
+<tr><td>Number of estimators</td><td>100</td></tr>
+<tr><td>Contamination</td><td>auto</td></tr>
+<tr><td>Random state</td><td>42</td></tr>
+<tr><td>Minimum training observations</td><td>20</td></tr>
+<tr><td>Minimum distinct historical values</td><td>2</td></tr>
+<tr><td>Input dimensionality</td><td>1</td></tr>
+<tr><td>Prediction: anomaly</td><td>-1</td></tr>
+<tr><td>Prediction: normal</td><td>1</td></tr>
+</table>
+
+<p>
+Lower decision-function scores indicate observations
+classified as more unusual by their respective models.
+The Isolation Forest outcome is reported independently
+of the statistical Z-score alert. Scores from separately
+trained models should be compared cautiously.
+</p>
+
+<h3>2.5 Visual representation</h3>
+
+<p>
+The dashboard presents historical trends, ranked positive
+Z-scores, Isolation Forest results and geographical
+animations of selected statistical alerts.
+</p>
+
+<p>
+The animated map is a representation of observed
+directional geographical relationships, not a reconstruction
+of actual attack routes or the attribution of an attacker.
+</p>
+
+</section>
+
+<section id="ransomlook">
+
+<h2 class="rl">3. RansomLook</h2>
+
+<h3>3.1 Data collection and historical archive</h3>
+
+<p>
+The RansomLook analysis examines observed ransomware-related
+publications associated with specific group labels.
+A three-day lookback parameter is used in the incremental
+collection requests, while a persistent archive supports
+analysis over the most recent 90 days.
+</p>
+
+<p>
+Timestamps are normalized to UTC, mandatory fields are
+checked, and duplicate publications are removed according
+to the record keys defined in the notebook.
+</p>
+
+<h3>3.2 Temporal aggregation</h3>
+
+<p>
+Publications are assigned to consecutive, non-overlapping
+24-hour intervals anchored to the analytical reference time.
+These intervals do not necessarily correspond to calendar
+days beginning at midnight.
+</p>
+
+<p>
+Counts are calculated for each group and for the entire
+observed population. Intervals without recorded publications
+are represented as zero.
+</p>
+
+<table>
+<tr><th>Parameter</th><th>Value</th></tr>
+<tr><td>Incremental lookback parameter</td><td>3 days</td></tr>
+<tr><td>Analytical history</td><td>90 days</td></tr>
+<tr><td>Aggregation interval</td><td>24 hours</td></tr>
+<tr><td>Statistical baseline</td><td>Previous 30 intervals</td></tr>
+<tr><td>Moving average</td><td>7 intervals</td></tr>
+</table>
+
+<h3>3.3 Statistical deviation</h3>
+
+<div class="formula">
+Z = (x − μ) / s
+</div>
+
+<p>
+The latest 24-hour count is compared with the mean and
+sample standard deviation of the preceding 30 intervals.
+The current interval is excluded from the baseline.
+</p>
+
+<div class="formula">
+Variation (%) = [(x − μ) / μ] × 100
+</div>
+
+<p>
+Percentage variation is undefined when the historical
+mean is zero. Z-scores are undefined when the historical
+standard deviation is zero.
+</p>
+
+<table>
+<tr><th>Z-score</th><th>Interpretation</th></tr>
+<tr><td>Z &lt; 2</td><td>Below attention threshold</td></tr>
+<tr><td>2 ≤ Z &lt; 3</td><td>Attention</td></tr>
+<tr><td>3 ≤ Z &lt; 4</td><td>Medium anomaly</td></tr>
+<tr><td>Z ≥ 4</td><td>High anomaly</td></tr>
+</table>
+
+<p>
+Group-level statistical alerts require at least five
+observed publications. This minimum-count filter does
+not apply to the global Z-score alert.
+</p>
+
+<p>
+When the historical variance is zero, a separate
+constant-baseline alert is generated if the observed
+count exceeds the historical mean by at least five.
+This alert is classified as medium severity.
+</p>
+
+<h3>3.4 Weekly growth analysis</h3>
+
+<p>
+Temporal trends are assessed using three consecutive
+seven-interval windows.
+</p>
+
+<div class="formula">
+Growth (%) = [(W₃ − W₂) / W₂] × 100
+</div>
+
+<ul>
+<li>W₁: publications during the first week</li>
+<li>W₂: publications during the second week</li>
+<li>W₃: publications during the latest week</li>
+</ul>
+
+<p>
+A significant-growth indicator requires all of the
+following conditions:
+</p>
+
+<ul>
+<li>Weekly growth of at least 50%.</li>
+<li>At least 10 publications during the latest week.</li>
+<li>Strictly increasing totals: W₃ &gt; W₂ &gt; W₁.</li>
+</ul>
+
+<p>
+Growth is undefined when W₂ equals zero.
+The three weekly totals include the latest observed
+24-hour interval.
+</p>
+
+<h3>3.5 Visual representation</h3>
+
+<p>
+The dashboard reports global publication activity,
+seven-interval moving averages, historical Z-score trends,
+group activity, statistical alerts and persistent growth
+indicators.
+</p>
+
+</section>
+
+<section id="limitations">
+
+<h2>4. Methodological limitations</h2>
+
+<ul>
+<li>
+<b>Source coverage:</b> the available observations depend
+on the coverage, selection criteria and availability of
+each external data provider.
+</li>
+
+<li>
+<b>Percentage-based observations:</b> Cloudflare values
+are relative measures and should not be interpreted
+as absolute attack volumes.
+</li>
+
+<li>
+<b>Incomplete data:</b> missing Cloudflare observations
+may reflect ranking limits or source availability.
+Zero recorded RansomLook publications do not establish
+the absence of ransomware activity.
+</li>
+
+<li>
+<b>Historical dependence:</b> baseline estimates can be
+affected by seasonality, structural changes and limited
+historical evidence.
+</li>
+
+<li>
+<b>Statistical interpretation:</b> Z-score thresholds are
+operational detection rules, not formal significance
+tests or independently verified security incidents.
+</li>
+
+<li>
+<b>Machine learning:</b> Isolation Forest predictions
+are indications of statistical unusualness rather
+than proof of malicious activity.
+</li>
+
+<li>
+<b>Attribution:</b> geographical origin and target
+labels do not establish the identity or location
+of the responsible actor.
+</li>
+
+<li>
+<b>Ransomware claims:</b> observed publications should
+not be equated with independently confirmed incidents
+or unique victims.
+</li>
+
+<li>
+<b>Geographical and sectoral classification:</b>
+country and economic-sector distributions for RansomLook
+are not reported because structured metadata are missing
+from the inspected export and a validated enrichment
+procedure has not yet been established.
+</li>
+</ul>
+
+</section>
+
+<section id="reproducibility">
+
+<h2>5. Reproducibility and transparency</h2>
+
+<p>
+Research code and methodological parameters are intended
+to support independent replication and testing.
+</p>
+
+<p>
+Public source-code releases require prior removal of
+credentials, private configuration, local paths and
+embedded sensitive outputs.
+</p>
+
+<p>
+The original research code is distributed under the
+<a href="research/LICENSE">MIT License</a>.
+Third-party data retain their respective licenses.
+
+Original source archives are not redistributed.
+Publication decisions take account of privacy and
+source-specific licensing considerations.
+</p>
+
+<h3>Data sources and attribution</h3>
+
+<ul>
+<li>
+<a href="https://radar.cloudflare.com/">
+Cloudflare Radar
+</a>
+</li>
+<li>
+<a href="https://www.ransomlook.io/">
+RansomLook
+</a>
+</li>
+<li>
+<a href="https://github.com/AndreaRussoAgid/Data-Parallax">
+Data Parallax repository
+</a>
+</li>
+</ul>
+
+<p>
+
+Cloudflare Radar API data is provided under
+<a href="https://creativecommons.org/licenses/by-nc/4.0/">
+CC BY-NC 4.0
+</a>.
+
+RansomLook data is provided under
+<a href="https://creativecommons.org/licenses/by/4.0/">
+CC BY 4.0
+</a>.
+
+Geographical base maps use public-domain data from
+<a href="https://www.naturalearthdata.com/about/terms-of-use/">
+Natural Earth
+</a>.
+
+Data Parallax uses these sources to produce independent,
+non-commercial research analyses and visualizations.
+
+</p>
+
+</section>
+
+<p>
+<a href="index.html">Return to the Cyber Observatory</a>
+</p>
+
+</main>
+
+<footer>
+Data Parallax — Research Methodology
+</footer>
+
+</body>
+</html>
