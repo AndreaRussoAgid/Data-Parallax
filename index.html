@@ -9,6 +9,40 @@
     body{margin:0;background:#f4f6f9;color:#182a3e;
          font:15px/1.6 Arial,sans-serif}
     header{background:#102336;color:white;padding:28px 6% 60px}
+
+    .dp-hero-layout {
+        display:grid;
+        grid-template-columns:minmax(0,1.1fr) minmax(0,0.9fr);
+        gap:48px;
+        align-items:center;
+    }
+    .dp-hero-copy {
+        min-width:0;
+    }
+    .dp-hero-copy h1 {
+        font-size:clamp(2.4rem,4.2vw,4.7rem);
+    }
+    .dp-hero-art {
+        display:flex;
+        align-items:center;
+        justify-content:center;
+    }
+    .dp-hero-art img {
+        width:100%;
+        max-width:660px;
+        height:auto;
+        display:block;
+    }
+    @media(max-width:900px) {
+        .dp-hero-layout {
+            grid-template-columns:1fr;
+            gap:24px;
+        }
+        .dp-hero-art img {
+            max-width:520px;
+        }
+    }
+
     nav{display:flex;justify-content:space-between;
         gap:20px;align-items:center;flex-wrap:wrap}
     nav a{color:#d8e6f3;text-decoration:none;margin-right:18px}
@@ -138,6 +172,9 @@ button:focus-visible{
 <a href="#code">Source code</a>
 </div>
 </nav>
+<div class="dp-hero-layout">
+    <div class="dp-hero-copy">
+
 <h1>Understanding the<br>digital environment.</h1>
 <p class="intro">
 Data Parallax is an independent digital observatory dedicated
@@ -145,7 +182,15 @@ to quantitative research on the information environment and
 cyberspace. It combines statistical analysis, anomaly detection
 and reproducible research methods.
 </p>
-<p class="intro">Dashboard generated: 2026-12-17 12:43 UTC</p>
+<p class="intro">Dashboard generated: 2026-12-17 15:28 UTC</p>
+
+    </div>
+    <div class="dp-hero-art">
+        <img src="assets/branding/logo.svg"
+             width="636" height="270"
+             alt="Data Parallax — An open observatory of news, networks and threats">
+    </div>
+</div>
 </header>
 
 <main>
